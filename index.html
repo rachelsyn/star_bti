@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star_BTI | Finals Week Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Quicksand', sans-serif; background-color: #F3F4F1; color: #1E3932; overflow-x: hidden; }
+        .starbucks-green { background-color: #00704A; }
+        .btn-shadow { box-shadow: 0 6px 0px 0px #D4E9E2; }
+        .step-content { display: none; animation: fadeIn 0.4s ease-out forwards; }
+        .step-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        
+        .result-bg-text {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: 700;
+            opacity: 0.05;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 0;
+            letter-spacing: -2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="w-full max-w-md bg-white rounded-[2rem] p-8 shadow-xl border-4 border-[#D4E9E2] relative overflow-hidden">
+        
+        <div id="progress-container" class="hidden mb-8">
+            <div class="flex justify-between items-end mb-2">
+                <span id="q-count" class="text-xs font-bold uppercase tracking-widest opacity-40">Order 01/10</span>
+                <span class="text-lg">☕</span>
+            </div>
+            <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-[#00704A] w-0 transition-all duration-300"></div>
+            </div>
+        </div>
+
+        <div id="step-intro" class="step-content active text-center">
+            <div class="text-7xl mb-6">☕</div>
+            <h1 class="text-4xl font-bold mb-2 tracking-tight text-[#00704A]">Star_BTI</h1>
+            <p class="text-lg opacity-80 mb-8 italic">"Which drink is fueling your final exams?"</p>
+            <button onclick="startQuiz()" class="w-full py-4 starbucks-green text-white rounded-xl font-bold text-lg btn-shadow transition-all active:scale-95">
+                Start My Order
+            </button>
+        </div>
+
+        <div id="question-container" class="step-content">
+            <h2 id="q-text" class="text-xl font-bold mb-8 leading-tight"></h2>
+            <div id="q-options" class="space-y-3"></div>
+        </div>
+
+        <div id="result-step" class="step-content text-center relative">
+            <div class="bg-[#D4E9E2] p-8 rounded-[2.5rem] mb-6 border-2 border-[#00704A] relative overflow-hidden z-10">
+                <div id="bg-text-element" class="result-bg-text"></div>
+                <div id="result-icon" class="text-7xl mb-4 relative z-10">🥤</div>
+                <h3 class="text-xs font-bold uppercase tracking-widest opacity-60 mb-1 relative z-10">Your Match:</h3>
+                <h2 id="result-flavor" class="text-3xl font-bold mb-4 text-[#1E3932] relative z-10"></h2>
+                <div class="h-px bg-[#00704A] opacity-10 w-full mb-6 relative z-10"></div>
+                <p id="result-desc" class="text-md leading-relaxed font-medium relative z-10"></p>
+            </div>
+            <div class="space-y-3">
+                <button onclick="location.reload()" class="w-full py-4 border-2 border-[#00704A] text-[#00704A] rounded-xl font-bold">Try Another Order</button>
+                <button onclick="alert('Screenshot to share your vibe!')" class="w-full py-4 starbucks-green text-white rounded-xl font-bold shadow-lg">Share to Stories</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQ = 0;
+        let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+        const questions = [
+            { q: "Current sleep schedule?", options: [{ t: "A solid 8 hours (I planned ahead).", s: "A" }, { t: "What is 'sleep'?", s: "B" }, { t: "4 hours + a tactical 20-min nap.", s: "C" }, { t: "I'm nocturnal now. Witness me.", s: "D" }] },
+            { q: "Where are you studying?", options: [{ t: "The silent floor of the library.", s: "C" }, { t: "A busy cafe with max noise.", s: "D" }, { t: "My desk, which is currently a mess.", s: "B" }, { t: "I'm studying? I'm manifesting.", s: "A" }] },
+            { q: "Your laptop has how many tabs open?", options: [{ t: "0-5. I am focused.", s: "A" }, { t: "50+. I can hear my fan screaming.", s: "B" }, { t: "Exactly 12, perfectly categorized.", s: "C" }, { t: "I've lost count, 3 are playing music.", s: "D" }] },
+            { q: "What's your primary food group right now?", options: [{ t: "Meal prepped salads/fruit.", s: "A" }, { t: "Instant noodles and spite.", s: "B" }, { t: "Protein bars and gum.", s: "C" }, { t: "Anything delivered at 1 AM.", s: "D" }] },
+            { q: "How are the notes looking?", options: [{ t: "Color-coded and highlighted.", s: "A" }, { t: "Scrawled on a napkin.", s: "B" }, { t: "Digital, searchable, and clean.", s: "C" }, { t: "I'm just reading the slides.", s: "D" }] },
+            { q: "Your phone is...", options: [{ t: "Locked in another room.", s: "A" }, { t: "Pinged every 2 seconds with memes.", s: "D" }, { t: "On 'Focus Mode' for 12 hours.", s: "C" }, { t: "I'm currently scrolling on it.", s: "B" }] },
+            { q: "Exam starts in 10 minutes. You are:", options: [{ t: "Already seated and calm.", s: "A" }, { t: "Sprinting to the hall with a bagel.", s: "B" }, { t: "Doing one last frantic review.", s: "C" }, { t: "Accepting my fate.", s: "D" }] },
+            { q: "Post-exam move?", options: [{ t: "Going home to sleep for 14 hours.", s: "C" }, { t: "Dinner with the whole squad.", s: "D" }, { t: "Starting to study for the next one.", s: "A" }, { t: "Deleting all the files immediately.", s: "B" }] },
+            { q: "Your desktop wallpaper is:", options: [{ t: "A motivational quote.", s: "A" }, { t: "The default one. No time to change.", s: "C" }, { t: "A chaotic meme.", s: "B" }, { t: "Something aesthetic/vacation vibes.", s: "D" }] },
+            { q: "Why are you taking this quiz?", options: [{ t: "I'm on a scheduled 5-min break.", s: "A" }, { t: "I am procrastinating. Help.", s: "B" }, { t: "I'm curious about the algorithm.", s: "C" }, { t: "Someone sent it to the group chat.", s: "D" }] }
+        ];
+
+        function startQuiz() {
+            document.getElementById('step-intro').classList.remove('active');
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('question-container').classList.add('active');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = questions[currentQ];
+            document.getElementById('q-count').innerText = `Order ${String(currentQ + 1).padStart(2, '0')}/10`;
+            document.getElementById('q-text').innerText = data.q;
+            const optionsDiv = document.getElementById('q-options');
+            optionsDiv.innerHTML = '';
+            data.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 text-left bg-gray-50 hover:bg-[#D4E9E2] rounded-xl border-2 border-transparent hover:border-[#00704A] transition-all font-medium";
+                btn.innerText = opt.t;
+                btn.onclick = () => handleAnswer(opt.s);
+                optionsDiv.appendChild(btn);
+            });
+            document.getElementById('progress-bar').style.width = ((currentQ + 1) / questions.length * 100) + '%';
+        }
+
+        function handleAnswer(scoreKey) {
+            scores[scoreKey]++;
+            currentQ++;
+            if (currentQ < questions.length) { 
+                renderQuestion(); 
+            } else { 
+                // Determine the winner by finding the key with the highest score
+                const winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+                showResult(winner); 
+            }
+        }
+
+        function showResult(resultKey) {
+            document.getElementById('question-container').classList.remove('active');
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('result-step').classList.add('active');
+
+            const results = {
+                A: { f: "Iced Matcha", i: "🍵", d: "The Overachiever. You have a color-coded calendar and your pens are organized by ink level." },
+                B: { f: "Espresso Shot", i: "☕", d: "The Chaos Survivor. You're running on 2% battery and 100% caffeine. You'll finish that paper at 3 AM and it'll somehow be an A." },
+                C: { f: "Cold Brew", i: "🧊", d: "The Stoic. You're locked in. No distractions, no emotions, just pure productivity." },
+                D: { f: "Pink Drink", i: "🍓", d: "The Socialite. You're here for a good time, not a long time. You've sent 40 memes today." }
+            };
+            
+            const match = results[resultKey] || results.B;
+                
+            // Fixed logic to update the UI
+            document.getElementById('bg-text-element').innerText = match.f;
+            document.getElementById('result-icon').innerText = match.i;
+            document.getElementById('result-flavor').innerText = match.f;
+            document.getElementById('result-desc').innerText = match.d;
+        }
+    </script>
+</body>
+</html>
